@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+  <title>Крестики-нолики</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div class="app-wrapper" id="gameRoot">
+  <!-- ЭКРАН 1: СТАРТОВЫЙ -->
+  <div id="startScreen" class="screen card-panel">
+    <div class="title-center">
+      <h2>КРЕСТИКИ-НОЛИКИ</h2>
+      <div class="title-underline"></div>
+    </div>
+    <div class="logo-container">
+      <svg width="80" height="80" viewBox="0 0 100 100" class="logo-svg">
+        <text x="32" y="68" font-size="52" fill="#2c7a47" font-weight="bold">X</text>
+        <text x="58" y="68" font-size="52" fill="#c95a0f" font-weight="bold">O</text>
+      </svg>
+    </div>
+    <div class="action-buttons">
+      <button id="startInitBtn">СТАРТ</button>
+      <button id="showHistoryFromStartBtn" class="btn-outline">ПРОСМОТР РЕЗУЛЬТАТОВ</button>
+    </div>
+  </div>
+
+  <!-- ЭКРАН 2: ВВОД ИМЕН -->
+  <div id="playersScreen" class="screen hidden card-panel">
+    <div class="title-center"><h2>УЧАСТНИКИ</h2></div>
+    <div class="row-duo">
+      <div class="input-group">
+        <label>ИГРОК 1</label>
+        <input type="text" id="player1NameInput" placeholder="Введите имя" autocomplete="off">
+        <select id="player1SelectHistory" style="margin-top: 8px;">
+          <option value="">--- ранее введённые ---</option>
+        </select>
+      </div>
+      <div class="input-group">
+        <label>ИГРОК 2</label>
+        <input type="text" id="player2NameInput" placeholder="Введите имя" autocomplete="off">
+        <select id="player2SelectHistory" style="margin-top: 8px;">
+          <option value="">--- ранее введённые ---</option>
+        </select>
+      </div>
+    </div>
+    <div class="action-buttons">
+      <button id="confirmStartGameBtn">НАЧАТЬ ИГРУ</button>
+      <button id="backToStartFromPlayersBtn" class="btn-outline">НАЗАД</button>
+    </div>
+  </div>
+
+  <!-- ЭКРАН 3: ИГРА -->
+  <div id="gameScreen" class="screen hidden">
+    <div class="card-panel">
+      <div class="turn-panel" id="turnInfoPanel">
+        <span>ОЖИДАНИЕ</span>
+      </div>
+      <div class="game-board" id="boardContainer"></div>
+      <div class="action-buttons">
+        <button id="surrenderGameBtn">СДАТЬСЯ</button>
+        <button id="exitToStartFromGameBtn" class="btn-outline">ВЫХОД</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ЭКРАН 4: ОКОНЧАНИЕ -->
+  <div id="endGameScreen" class="screen hidden card-panel winner-highlight">
+    <h2>ИГРА ЗАВЕРШЕНА</h2>
+    <div id="endGameMessage" class="end-game-message">ПОБЕДИТЕЛЬ</div>
+    <div class="action-buttons">
+      <button id="newGameAfterEndBtn">НОВАЯ ИГРА</button>
+      <button id="closeEndToStartBtn">ГЛАВНОЕ МЕНЮ</button>
+    </div>
+  </div>
+
+  <!-- ЭКРАН 5: ИСТОРИЯ -->
+  <div id="historyScreen" class="screen hidden card-panel">
+    <div class="title-center"><h2>ИСТОРИЯ ИГР</h2></div>
+    <div id="historyListContainer" class="history-container">
+      <div class="empty-history">Нет завершённых партий</div>
+    </div>
+    <div class="action-buttons">
+      <button id="clearHistoryBtn" class="btn-outline">ОЧИСТИТЬ ИСТОРИЮ</button>
+      <button id="closeHistoryBtn">ЗАКРЫТЬ</button>
+    </div>
+  </div>
+</div>
+
+<script src="js/storage.js"></script>
+<script src="js/game.js"></script>
+<script src="js/ui.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
