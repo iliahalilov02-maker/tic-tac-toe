@@ -253,3 +253,10 @@ input:focus, select:focus {
   background: #e7dbbc;
   border-radius: 48px;
 }
+
+/* Стили для загрузки */
+.loading {
+  text-align: center;
+  padding: 20px;
+  color: #6b5a3a;
+}

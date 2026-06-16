@@ -1,0 +1,14 @@
+{
+  "players": [
+    "test1",
+    "test2"
+  ],
+  "history": [
+    {
+      "winnerName": "Ничья (test1 / test2)",
+      "player1Name": "test1",
+      "player2Name": "test2",
+      "dateTime": "17.06.2026 01:42"
+    }
+  ]
+}

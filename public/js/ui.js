@@ -1,6 +1,6 @@
 // ui.js - управление пользовательским интерфейсом
 
-// DOM элементы (глобальные) 
+// DOM элементы
 const DOM = {
   startScreen: document.getElementById('startScreen'),
   playersScreen: document.getElementById('playersScreen'),
@@ -30,7 +30,11 @@ const DOM = {
   closeHistoryBtn: document.getElementById('closeHistoryBtn')
 };
 
-// Навигация 
+// Глобальные переменные
+let knownPlayers = [];
+let gameHistory = [];
+
+// Переключение экранов
 function showScreen(screenId) {
   const screens = [
     DOM.startScreen, DOM.playersScreen, DOM.gameScreen, 
@@ -40,11 +44,13 @@ function showScreen(screenId) {
   document.getElementById(screenId).classList.remove('hidden');
 }
 
+// Показать стартовый экран
 function showStartScreen() {
   showScreen('startScreen');
   resetGame();
 }
 
+// Показать экран ввода игроков
 function showPlayersScreen() {
   refreshDropdowns();
   DOM.player1Input.value = '';
@@ -54,38 +60,46 @@ function showPlayersScreen() {
   showScreen('playersScreen');
 }
 
+// Показать игровой экран
 function showGameScreen() {
   renderBoard();
   updateTurnDisplay();
   showScreen('gameScreen');
 }
 
+// Показать экран окончания игры
 function showEndScreen(message) {
   DOM.endGameMessage.innerHTML = message;
   showScreen('endGameScreen');
 }
 
+// Показать экран истории
 function showHistoryScreen() {
   renderHistory();
   showScreen('historyScreen');
 }
 
-// Обновление элементов 
-function refreshDropdowns() {
-  const players = getKnownPlayers();
-  let options1 = '<option value="">--- выбрать из истории ---</option>';
-  let options2 = '<option value="">--- выбрать из истории ---</option>';
-  
-  for (let name of players) {
-    const escaped = escapeHtml(name);
-    options1 += `<option value="${escaped}">${escaped}</option>`;
-    options2 += `<option value="${escaped}">${escaped}</option>`;
+// Обновление выпадающих списков с именами игроков
+async function refreshDropdowns() {
+  try {
+    knownPlayers = await loadPlayers();
+    let options1 = '<option value="">выберите из ранее введённых</option>';
+    let options2 = '<option value="">выберите из ранее введённых</option>';
+    
+    for (let name of knownPlayers) {
+      const escaped = escapeHtml(name);
+      options1 += `<option value="${escaped}">${escaped}</option>`;
+      options2 += `<option value="${escaped}">${escaped}</option>`;
+    }
+    
+    DOM.player1Select.innerHTML = options1;
+    DOM.player2Select.innerHTML = options2;
+  } catch (error) {
+    console.error('Ошибка обновления списка игроков:', error);
   }
-  
-  DOM.player1Select.innerHTML = options1;
-  DOM.player2Select.innerHTML = options2;
 }
 
+// Отрисовка игрового поля
 function renderBoard() {
   const state = getGameState();
   DOM.boardContainer.innerHTML = '';
@@ -104,6 +118,7 @@ function renderBoard() {
   }
 }
 
+// Обновление информации о ходе
 function updateTurnDisplay() {
   const state = getGameState();
   if (!state.isActive) {
@@ -118,27 +133,32 @@ function updateTurnDisplay() {
   `;
 }
 
-function renderHistory() {
-  const history = getHistory();
-  if (history.length === 0) {
-    DOM.historyList.innerHTML = '<div class="empty-history">Нет завершённых партий</div>';
-    return;
+// Отрисовка истории игр
+async function renderHistory() {
+  try {
+    gameHistory = await loadHistory();
+    if (gameHistory.length === 0) {
+      DOM.historyList.innerHTML = '<div class="empty-history">Нет завершённых партий</div>';
+      return;
+    }
+    
+    let html = '';
+    for (let record of gameHistory) {
+      html += `
+        <div class="history-record">
+          <span><strong>${escapeHtml(record.winnerName)}</strong> победил</span>
+          <span>${escapeHtml(record.player1Name)} vs ${escapeHtml(record.player2Name)}</span>
+          <span style="font-size:0.7rem;">${escapeHtml(record.dateTime)}</span>
+        </div>
+      `;
+    }
+    DOM.historyList.innerHTML = html;
+  } catch (error) {
+    DOM.historyList.innerHTML = '<div class="empty-history">Ошибка загрузки истории</div>';
   }
-  
-  let html = '';
-  for (let record of history) {
-    html += `
-      <div class="history-record">
-        <span><strong>${escapeHtml(record.winnerName)}</strong> победил</span>
-        <span>${escapeHtml(record.player1Name)} vs ${escapeHtml(record.player2Name)}</span>
-        <span style="font-size:0.7rem;">${escapeHtml(record.dateTime)}</span>
-      </div>
-    `;
-  }
-  DOM.historyList.innerHTML = html;
 }
 
-// ---------- Вспомогательные ----------
+// Экранирование HTML символов
 function escapeHtml(str) {
   if (!str) return '';
   return str.replace(/[&<>]/g, function(m) {
@@ -147,4 +167,14 @@ function escapeHtml(str) {
     if (m === '>') return '&gt;';
     return m;
   });
+}
+
+// Инициализация UI
+async function initUI() {
+  try {
+    await refreshDropdowns();
+    await renderHistory();
+  } catch (error) {
+    console.error('Ошибка инициализации UI:', error);
+  }
 }

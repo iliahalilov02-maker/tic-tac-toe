@@ -1,4 +1,4 @@
-// game.js - логика игры крестики-нолики
+// game.js: игровая логика крестиков ноликов
 
 // Текущее состояние игры
 let activeMatch = {
@@ -10,7 +10,7 @@ let activeMatch = {
   isFinished: false
 };
 
-// Проверка победы 
+// Проверка победной комбинации
 function checkWinner(board, symbol) {
   const lines = [
     [0,1,2], [3,4,5], [6,7,8],
@@ -20,11 +20,12 @@ function checkWinner(board, symbol) {
   return lines.some(line => line.every(idx => board[idx] === symbol));
 }
 
+// Проверка заполненности поля
 function isBoardFull(board) {
   return board.every(cell => cell !== '');
 }
 
-// Управление игрой 
+// Старт нового матча
 function startNewMatch(name1, name2) {
   const trimmed1 = name1.trim();
   const trimmed2 = name2.trim();
@@ -38,9 +39,7 @@ function startNewMatch(name1, name2) {
     return false;
   }
 
-  registerPlayerNames(trimmed1, trimmed2);
-
-  // Случайное распределение символов
+  // Случайное распределение символов X и O
   const symbols = ['X', 'O'];
   const shuffledSymbols = [...symbols];
   for (let i = shuffledSymbols.length - 1; i > 0; i--) {
@@ -51,7 +50,7 @@ function startNewMatch(name1, name2) {
   const player1Obj = { name: trimmed1, symbol: shuffledSymbols[0] };
   const player2Obj = { name: trimmed2, symbol: shuffledSymbols[1] };
   
-  // Случайный порядок хода
+  // Случайный выбор, кто ходит первым
   const firstPlayer = Math.random() < 0.5 ? player1Obj : player2Obj;
 
   activeMatch = {
@@ -66,6 +65,7 @@ function startNewMatch(name1, name2) {
   return true;
 }
 
+// Обработка хода
 function makeMove(index) {
   if (!activeMatch.isActive || activeMatch.isFinished) return null;
   if (activeMatch.boardState[index] !== '') return null;
@@ -73,21 +73,21 @@ function makeMove(index) {
   const currentPlayer = activeMatch.currentTurn;
   activeMatch.boardState[index] = currentPlayer.symbol;
 
-  // Проверка победы
+  // Проверка на победу
   if (checkWinner(activeMatch.boardState, currentPlayer.symbol)) {
     activeMatch.isFinished = true;
     activeMatch.isActive = false;
     return { type: 'win', winner: currentPlayer.name };
   }
 
-  // Проверка ничьи
+  // Проверка на ничью
   if (isBoardFull(activeMatch.boardState)) {
     activeMatch.isFinished = true;
     activeMatch.isActive = false;
     return { type: 'draw', winner: `Ничья (${activeMatch.player1.name} / ${activeMatch.player2.name})` };
   }
 
-  // Смена хода
+  // Переключение хода на другого игрока
   activeMatch.currentTurn = 
     (activeMatch.currentTurn === activeMatch.player1) 
       ? activeMatch.player2 
@@ -96,6 +96,7 @@ function makeMove(index) {
   return { type: 'continue', nextPlayer: activeMatch.currentTurn };
 }
 
+// Получение текущего состояния игры
 function getGameState() {
   return {
     ...activeMatch,
@@ -103,6 +104,7 @@ function getGameState() {
   };
 }
 
+// Сдача игры
 function surrenderGame() {
   if (!activeMatch.isActive || activeMatch.isFinished) return null;
   
@@ -115,6 +117,7 @@ function surrenderGame() {
   return { winner: opponent.name };
 }
 
+// Сброс игры
 function resetGame() {
   activeMatch = {
     isActive: false,
